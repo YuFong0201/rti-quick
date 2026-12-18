@@ -26,7 +26,6 @@ import {
   AuthorRole,
   Case,
   CATEGORY_LABELS,
-  GoogleUserProfile,
   InterventionResponse,
   ObservationCategory,
   ObservationLog,
@@ -39,11 +38,8 @@ interface QuickLogPageProps {
   latestLog: ObservationLog | null;
   editingLog: ObservationLog | null;
   defaultAuthorRole: AuthorRole;
-  googleUser: GoogleUserProfile | null;
-  hasCloudConfig: boolean;
   onOpenNewCase: () => void;
   onCancelEdit: () => void;
-  onLogSaved?: () => void;
 }
 
 interface PendingPhoto {
@@ -69,11 +65,8 @@ export default function QuickLogPage({
   latestLog,
   editingLog,
   defaultAuthorRole,
-  googleUser,
-  hasCloudConfig,
   onOpenNewCase,
   onCancelEdit,
-  onLogSaved,
 }: QuickLogPageProps) {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -194,7 +187,6 @@ export default function QuickLogPage({
     const draft: ObservationLog = {
       logId: 'preview',
       caseId: activeCase.caseId,
-      authorEmail: googleUser?.email ?? 'local@offline',
       authorRole,
       occurredAt: new Date(occurredAtInput).toISOString(),
       contextTag,
@@ -205,7 +197,6 @@ export default function QuickLogPage({
       durationMinutes,
       note,
       photoFileIds: photos.map((p) => p.id),
-      syncStatus: 'local',
     };
     return translateObservationToNarrative(draft);
   }, [
@@ -215,7 +206,6 @@ export default function QuickLogPage({
     category,
     contextTag,
     durationMinutes,
-    googleUser?.email,
     note,
     occurredAtInput,
     photos,
@@ -341,7 +331,6 @@ export default function QuickLogPage({
       const log: ObservationLog = {
         logId,
         caseId: activeCase.caseId,
-        authorEmail: editingLog?.authorEmail ?? googleUser?.email ?? 'local@offline',
         authorRole,
         occurredAt: occurredIso,
         contextTag,
@@ -352,7 +341,6 @@ export default function QuickLogPage({
         durationMinutes,
         note: note.trim(),
         photoFileIds: photos.map((p) => p.id),
-        syncStatus: hasCloudConfig && googleUser ? 'pending' : editingLog?.syncStatus ?? 'local',
         createdAt: editingLog?.createdAt ?? nowIso,
         updatedAt: nowIso,
       };
@@ -360,7 +348,6 @@ export default function QuickLogPage({
       if (editingLog) {
         await updateObservationLog(log, newPhotoRecords, removedPhotoIds);
         onCancelEdit();
-        onLogSaved?.();
         navigate('/logs');
         return;
       }
@@ -372,7 +359,6 @@ export default function QuickLogPage({
         narrative: translateObservationToNarrative(log),
         wasEdit: false,
       });
-      onLogSaved?.();
     } catch (err) {
       alert(err instanceof Error ? `儲存失敗：${err.message}` : '儲存失敗');
     } finally {

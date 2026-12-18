@@ -20,7 +20,6 @@ const sampleCase: Case = {
   codeName: '302-A生',
   gradeLevel: 3,
   templateId: 'tainan',
-  collaborators: ['homeroom@school.edu.tw', 'sped@school.edu.tw'],
   createdAt: '2026-09-01T00:00:00.000Z',
 };
 
@@ -28,7 +27,6 @@ const sampleLogs: ObservationLog[] = [
   {
     logId: 'log-1',
     caseId: sampleCase.caseId,
-    authorEmail: 'homeroom@school.edu.tw',
     authorRole: 'homeroom',
     occurredAt: '2026-09-02T01:30:00.000Z',
     contextTag: '國語課',
@@ -39,12 +37,10 @@ const sampleLogs: ObservationLog[] = [
     durationMinutes: 30,
     note: '生字聽寫錯誤率高',
     photoFileIds: ['photo-1'],
-    syncStatus: 'local',
   },
   {
     logId: 'log-2',
     caseId: sampleCase.caseId,
-    authorEmail: 'sped@school.edu.tw',
     authorRole: 'sped',
     occurredAt: '2026-09-09T02:00:00.000Z',
     contextTag: '數學課',
@@ -55,7 +51,6 @@ const sampleLogs: ObservationLog[] = [
     durationMinutes: 20,
     note: '',
     photoFileIds: [],
-    syncStatus: 'local',
   },
 ];
 

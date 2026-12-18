@@ -34,10 +34,6 @@ jobs:
         run: npm test
 
       - name: Build
-        env:
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          VITE_TEMPLATE_SHEET_COPY_URL: ${{ secrets.VITE_TEMPLATE_SHEET_COPY_URL }}
-          VITE_GAS_WEB_APP_URL: ${{ secrets.VITE_GAS_WEB_APP_URL }}
         run: npm run build
 
       - name: Upload artifact

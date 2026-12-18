@@ -7,15 +7,13 @@ import {
   Plus,
   Settings,
 } from 'lucide-react';
-import { Case, GoogleUserProfile } from '../types/schema';
+import { Case } from '../types/schema';
 
 interface LayoutProps {
   cases: Case[];
   activeCase: Case | null;
   onSelectCase: (caseId: string) => void;
   onOpenNewCase: () => void;
-  googleUser: GoogleUserProfile | null;
-  pendingSyncCount: number;
   showWeeklyReminder: boolean;
   backupWarningText: string | null;
   children: ReactNode;
@@ -33,19 +31,11 @@ export default function Layout({
   activeCase,
   onSelectCase,
   onOpenNewCase,
-  googleUser,
-  pendingSyncCount,
   showWeeklyReminder,
   backupWarningText,
   children,
 }: LayoutProps) {
   const location = useLocation();
-  const statusText = googleUser
-    ? pendingSyncCount > 0
-      ? `待同步 ${pendingSyncCount}`
-      : '雲端'
-    : '離線';
-
   const displayWeeklyBanner = showWeeklyReminder && location.pathname !== '/';
   const displayBackupBanner =
     !displayWeeklyBanner && Boolean(backupWarningText) && location.pathname !== '/settings';
@@ -59,29 +49,9 @@ export default function Layout({
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold tracking-wider text-white">
               RTI
             </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate text-sm font-semibold text-ink sm:text-base">
-                  RTI Quick
-                </span>
-                {/* 手機與桌機都看得到精簡的連線狀態 */}
-                <span
-                  className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted"
-                  title={googleUser ? `已登入 ${googleUser.email}` : '純本機離線模式'}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      googleUser
-                        ? pendingSyncCount > 0
-                          ? 'bg-ochre'
-                          : 'bg-sage'
-                        : 'bg-muted/50'
-                    }`}
-                  />
-                  {statusText}
-                </span>
-              </div>
-            </div>
+            <span className="truncate text-sm font-semibold text-ink sm:text-base">
+              RTI Quick
+            </span>
           </div>
 
           {/* 個案切換器 */}
@@ -91,7 +61,7 @@ export default function Layout({
                 aria-label="選擇目前個案"
                 value={activeCase?.caseId ?? ''}
                 onChange={(e) => onSelectCase(e.target.value)}
-                className="max-w-[130px] rounded-lg border border-border bg-canvas px-2 py-1.5 text-xs font-medium text-ink outline-none focus:border-primary sm:max-w-[200px] sm:text-sm"
+                className="max-w-[140px] rounded-lg border border-border bg-canvas px-2 py-1.5 text-xs font-medium text-ink outline-none focus:border-primary sm:max-w-[200px] sm:text-sm"
               >
                 {cases.map((c) => (
                   <option key={c.caseId} value={c.caseId}>
@@ -113,7 +83,7 @@ export default function Layout({
           </div>
         </div>
 
-        {/* 桌面版橫向分頁（底線式紙本標籤頁） */}
+        {/* 桌面版橫向分頁 */}
         <nav className="mx-auto hidden max-w-4xl gap-6 px-4 md:flex" aria-label="主要導覽">
           {NAV_ITEMS.map(({ to, fullLabel }) => (
             <NavLink
@@ -134,7 +104,7 @@ export default function Layout({
         </nav>
       </header>
 
-      {/* 溫和提醒橫幅：本週未記錄 / 備份提醒（已在目標頁面時不重複顯示） */}
+      {/* 溫和提醒橫幅：本週未記錄 / 備份提醒 */}
       {(displayWeeklyBanner || displayBackupBanner) && (
         <div className="no-print border-b border-border bg-ochre-soft/60">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-ink">
@@ -158,7 +128,7 @@ export default function Layout({
       {/* 主內容區 */}
       <main className="mx-auto max-w-4xl px-4 py-6">{children}</main>
 
-      {/* 極簡頁尾（提供 Google OAuth 審核所需的首頁隱私權政策連結） */}
+      {/* 極簡頁尾 */}
       <footer className="no-print mx-auto mt-8 max-w-4xl border-t border-border/60 px-4 py-4 text-center text-[11px] text-muted">
         <span>RTI Quick · 嚴格去識別化 · 離線優先</span>
         <span className="mx-2">·</span>

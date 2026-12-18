@@ -23,7 +23,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // 僅快取同源靜態資源，外部 Google / GAS 請求一律走網路
+  // 僅快取同源靜態資源
   if (url.origin !== self.location.origin) return;
 
   // 導覽請求（HTML）：網路優先，斷網時回退快取 index.html

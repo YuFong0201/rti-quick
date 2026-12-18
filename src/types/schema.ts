@@ -9,8 +9,6 @@ export type ObservationCategory = 'academic' | 'behavior' | 'social';
 
 export type InterventionResponse = 'none' | 'brief' | 'clear';
 
-export type SyncStatus = 'local' | 'pending' | 'synced';
-
 export type TemplateId = 'general' | 'changhua' | 'tainan' | (string & {});
 
 export interface Case {
@@ -18,7 +16,6 @@ export interface Case {
   codeName: string; // 去識別化代號，例如 302-A生
   gradeLevel: number; // 1-6
   templateId: TemplateId;
-  collaborators: string[]; // 授權 Google Email 白名單，含建立者
   createdAt: string; // ISO 8601
   updatedAt?: string;
 }
@@ -26,7 +23,6 @@ export interface Case {
 export interface ObservationLog {
   logId: string;
   caseId: string;
-  authorEmail: string;
   authorRole: AuthorRole;
   occurredAt: string; // ISO 8601
   contextTag: string; // 如 國語課、數學課、抄聯絡簿、下課
@@ -36,12 +32,9 @@ export interface ObservationLog {
   response: InterventionResponse;
   durationMinutes: number; // 預設 30，可快選 10/20/30/40
   note: string; // 選填簡短補充，禁止輸入真實姓名
-  photoFileIds: string[]; // Drive 私有 fileId 或本地 IndexedDB blobId
-  syncStatus: SyncStatus;
+  photoFileIds: string[]; // 本地 IndexedDB blobId
   createdAt?: string;
   updatedAt?: string;
-  /** 軟刪除標記（tombstone）：已同步過的紀錄刪除後，需通知雲端再真正移除 */
-  deletedAt?: string;
 }
 
 export interface PhotoBlobRecord {
@@ -52,15 +45,14 @@ export interface PhotoBlobRecord {
   fileName: string;
   blob: Blob;
   createdAt: string;
-  driveFileId?: string;
 }
 
 export interface BehaviorTag {
   id: string;
   category: ObservationCategory;
-  domain: string; // 子領域，例如「識字/拼音」、「注意力分散」
-  plainLabel: string; // 導師端白話選項
-  objectivePhrase: string; // 轉譯為客觀無標籤化敘述片段
+  domain: string;
+  plainLabel: string;
+  objectivePhrase: string;
   recommendedStrategyIds: string[];
 }
 
@@ -86,11 +78,11 @@ export interface CountyTemplate {
   version: string;
   description: string;
   rules: CountyTemplateRules;
-  formFields: string[]; // 該縣市表單的標準欄位順序
-  fieldMappings: Record<string, string>; // behaviorTagId -> 該縣市表單欄位名稱
+  formFields: string[];
+  fieldMappings: Record<string, string>;
 }
 
-/** 僅暫存於記憶體供本次匯出套版使用，絕不寫入 IndexedDB / localStorage / 雲端 */
+/** 僅暫存於記憶體供本次匯出套版使用，絕不寫入 IndexedDB / localStorage */
 export interface PrintOverlayInfo {
   schoolName?: string;
   className?: string;
@@ -100,18 +92,8 @@ export interface PrintOverlayInfo {
 }
 
 export interface AppSettings {
-  googleClientId: string;
-  gasWebAppUrl: string;
   defaultAuthorRole: AuthorRole;
   activeCaseId: string | null;
-}
-
-export interface GoogleUserProfile {
-  email: string;
-  name: string;
-  picture?: string;
-  idToken: string;
-  expiresAt: number;
 }
 
 export interface EncryptedPhotoPayload {

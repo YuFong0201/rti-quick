@@ -11,7 +11,7 @@ interface MetaRecord {
   value: unknown;
 }
 
-class RtiQuickLogDatabase extends Dexie {
+class RtiQuickDatabase extends Dexie {
   cases!: Table<Case, string>;
   logs!: Table<ObservationLog, string>;
   photos!: Table<PhotoBlobRecord, string>;
@@ -21,32 +21,20 @@ class RtiQuickLogDatabase extends Dexie {
     super('RtiQuickLogDB');
     this.version(1).stores({
       cases: 'caseId, codeName, templateId, createdAt',
-      logs: 'logId, caseId, occurredAt, syncStatus, category',
+      logs: 'logId, caseId, occurredAt, category',
       photos: 'blobId, caseId, logId, createdAt',
       meta: 'key',
     });
   }
 }
 
-export const db = new RtiQuickLogDatabase();
+export const db = new RtiQuickDatabase();
 
 const SETTINGS_KEY = 'app_settings';
 const LAST_BACKUP_KEY = 'last_backup_at';
 
-export function getEnvDefaults(): Pick<AppSettings, 'googleClientId' | 'gasWebAppUrl'> {
-  return {
-    googleClientId: (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? '',
-    gasWebAppUrl: (import.meta.env.VITE_GAS_WEB_APP_URL as string | undefined) ?? '',
-  };
-}
-
-export function getTemplateSheetCopyUrl(): string {
-  return ((import.meta.env.VITE_TEMPLATE_SHEET_COPY_URL as string | undefined) ?? '').trim();
-}
-
 /**
  * 向瀏覽器申請「持久化儲存」，避免 iOS Safari 等瀏覽器在 7 天未使用後自動清除 IndexedDB。
- * 回傳 true 代表已受保護；false 代表瀏覽器拒絕或不支援（需提醒使用者定期備份）。
  */
 export async function requestPersistentStorage(): Promise<boolean> {
   try {
@@ -59,12 +47,9 @@ export async function requestPersistentStorage(): Promise<boolean> {
 }
 
 export async function getAppSettings(): Promise<AppSettings> {
-  const envDefaults = getEnvDefaults();
   const row = await db.meta.get(SETTINGS_KEY);
   const saved = (row?.value as Partial<AppSettings> | undefined) ?? {};
   return {
-    googleClientId: saved.googleClientId || envDefaults.googleClientId,
-    gasWebAppUrl: saved.gasWebAppUrl || envDefaults.gasWebAppUrl,
     defaultAuthorRole: saved.defaultAuthorRole ?? 'homeroom',
     activeCaseId: saved.activeCaseId ?? null,
   };
@@ -90,7 +75,6 @@ export async function createCaseRecord(input: {
   codeName: string;
   gradeLevel: number;
   templateId: Case['templateId'];
-  collaborators?: string[];
 }): Promise<Case> {
   const now = new Date().toISOString();
   const record: Case = {
@@ -98,9 +82,6 @@ export async function createCaseRecord(input: {
     codeName: input.codeName.trim(),
     gradeLevel: input.gradeLevel,
     templateId: input.templateId,
-    collaborators: (input.collaborators ?? [])
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean),
     createdAt: now,
     updatedAt: now,
   };
@@ -144,7 +125,6 @@ export async function addObservationLog(
   });
 }
 
-/** 編輯既有紀錄：更新內容、新增照片並移除被取消的照片 */
 export async function updateObservationLog(
   log: ObservationLog,
   addedPhotos: PhotoBlobRecord[],
@@ -155,8 +135,6 @@ export async function updateObservationLog(
     if (addedPhotos.length > 0) await db.photos.bulkPut(addedPhotos);
     for (const id of removedPhotoIds) {
       await db.photos.delete(id);
-      // 雲端拉回的照片以 driveFileId 為主鍵以外的欄位記錄
-      await db.photos.where('logId').equals(log.logId).filter((p) => p.driveFileId === id).delete();
     }
   });
 }
@@ -166,12 +144,6 @@ export interface DeletedLogSnapshot {
   photos: PhotoBlobRecord[];
 }
 
-/**
- * 刪除紀錄：
- * - 從未上傳過雲端（local）→ 直接移除
- * - 已同步或待同步 → 改為軟刪除（tombstone），下次同步時通知雲端後再真正移除
- * 回傳刪除前快照，供「復原」使用。
- */
 export async function deleteObservationLog(logId: string): Promise<DeletedLogSnapshot | null> {
   let snapshot: DeletedLogSnapshot | null = null;
   await db.transaction('rw', db.logs, db.photos, async () => {
@@ -179,31 +151,15 @@ export async function deleteObservationLog(logId: string): Promise<DeletedLogSna
     if (!log) return;
     const photos = await db.photos.where('logId').equals(logId).toArray();
     snapshot = { log: { ...log }, photos };
-
-    if (log.syncStatus === 'local') {
-      await db.photos.where('logId').equals(logId).delete();
-      await db.logs.delete(logId);
-    } else {
-      const now = new Date().toISOString();
-      await db.logs.update(logId, {
-        deletedAt: now,
-        updatedAt: now,
-        syncStatus: 'pending',
-      });
-    }
+    await db.photos.where('logId').equals(logId).delete();
+    await db.logs.delete(logId);
   });
   return snapshot;
 }
 
 export async function restoreDeletedLog(snapshot: DeletedLogSnapshot): Promise<void> {
-  const now = new Date().toISOString();
-  const restored: ObservationLog = { ...snapshot.log, deletedAt: undefined };
-  if (snapshot.log.syncStatus !== 'local') {
-    restored.syncStatus = 'pending';
-    restored.updatedAt = now;
-  }
   await db.transaction('rw', db.logs, db.photos, async () => {
-    await db.logs.put(restored);
+    await db.logs.put(snapshot.log);
     if (snapshot.photos.length > 0) await db.photos.bulkPut(snapshot.photos);
   });
 }
@@ -212,20 +168,11 @@ export async function getPhotosForCase(caseId: string): Promise<PhotoBlobRecord[
   return db.photos.where('caseId').equals(caseId).toArray();
 }
 
-/** 只取目前仍有效（未被軟刪除紀錄）所屬的照片 */
-export async function getActivePhotosForCase(
-  caseId: string,
-  activeLogIds: Set<string>
-): Promise<PhotoBlobRecord[]> {
-  const all = await getPhotosForCase(caseId);
-  return all.filter((p) => activeLogIds.has(p.logId));
-}
-
 export async function getPhotosForLog(logId: string): Promise<PhotoBlobRecord[]> {
   return db.photos.where('logId').equals(logId).toArray();
 }
 
-/** 登出並徹底清除本地快取（適用共用電腦） */
+/** 清除此瀏覽器上所有本地資料（適用共用電腦） */
 export async function clearAllLocalData(): Promise<void> {
   await db.transaction('rw', db.cases, db.logs, db.photos, db.meta, async () => {
     await db.photos.clear();

@@ -12,7 +12,6 @@ function makeLog(overrides: Partial<ObservationLog> = {}): ObservationLog {
   return {
     logId: overrides.logId ?? crypto.randomUUID(),
     caseId: 'case-1',
-    authorEmail: 'teacher@school.edu.tw',
     authorRole: 'homeroom',
     occurredAt: overrides.occurredAt ?? '2026-09-01T02:00:00.000Z',
     contextTag: '國語課',
@@ -23,7 +22,6 @@ function makeLog(overrides: Partial<ObservationLog> = {}): ObservationLog {
     durationMinutes: 30,
     note: '',
     photoFileIds: [],
-    syncStatus: 'local',
     ...overrides,
   };
 }

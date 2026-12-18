@@ -71,7 +71,7 @@ export function evaluateThresholds(
   template: CountyTemplate,
   now: Date = new Date()
 ): ThresholdEvaluation {
-  const activeLogs = logs.filter((l) => !l.deletedAt);
+  const activeLogs = logs;
   const weekSessionCounts = new Map<string, number>();
   const strategySet = new Set<string>();
   const contextCounts: Record<string, number> = {};

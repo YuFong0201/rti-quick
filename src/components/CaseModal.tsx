@@ -6,39 +6,27 @@ import { Case, TemplateId } from '../types/schema';
 interface CaseModalProps {
   open: boolean;
   initialCase?: Case | null;
-  hasCloudConfig: boolean;
-  defaultCollaboratorEmail?: string;
   onClose: () => void;
   onSubmit: (data: {
     codeName: string;
     gradeLevel: number;
     templateId: TemplateId;
-    collaborators: string[];
   }) => Promise<void>;
 }
 
 export default function CaseModal({
   open,
   initialCase,
-  hasCloudConfig,
-  defaultCollaboratorEmail,
   onClose,
   onSubmit,
 }: CaseModalProps) {
   const titleId = useId();
   const codeInputId = useId();
-  const collabInputId = useId();
 
   const [codeName, setCodeName] = useState(initialCase?.codeName ?? '');
   const [gradeLevel, setGradeLevel] = useState(initialCase?.gradeLevel ?? 3);
   const [templateId, setTemplateId] = useState<TemplateId>(
     initialCase?.templateId ?? 'general'
-  );
-  const [collabText, setCollabText] = useState(
-    initialCase?.collaborators.join(', ') ?? defaultCollaboratorEmail ?? ''
-  );
-  const [showCollab, setShowCollab] = useState(
-    hasCloudConfig || Boolean(initialCase?.collaborators.length)
   );
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -64,15 +52,10 @@ export default function CaseModal({
     setError('');
     setSaving(true);
     try {
-      const collaborators = collabText
-        .split(/[,;\n\s]+/)
-        .map((s) => s.trim().toLowerCase())
-        .filter((s) => s.includes('@'));
       await onSubmit({
         codeName: trimmed,
         gradeLevel,
         templateId,
-        collaborators,
       });
       onClose();
     } catch (err) {
@@ -171,30 +154,6 @@ export default function CaseModal({
               ))}
             </div>
           </div>
-
-          {showCollab ? (
-            <div>
-              <label htmlFor={collabInputId} className="block text-sm font-medium text-ink">
-                共筆老師 Email（選填，雲端同步用）
-              </label>
-              <textarea
-                id={collabInputId}
-                rows={2}
-                value={collabText}
-                onChange={(e) => setCollabText(e.target.value)}
-                placeholder="以逗號或換行分隔，例如：homeroom@school.edu.tw"
-                className="mt-1.5 w-full rounded-lg border border-border bg-canvas px-3 py-2 text-xs text-ink outline-none focus:border-primary focus:bg-surface"
-              />
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowCollab(true)}
-              className="text-xs font-medium text-primary underline-offset-2 hover:underline"
-            >
-              ＋ 新增雲端共筆老師 Email（選填）
-            </button>
-          )}
 
           {error && <p className="text-xs font-medium text-red-600">{error}</p>}
 

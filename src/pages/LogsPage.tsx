@@ -35,14 +35,12 @@ interface LogsPageProps {
   activeCase: Case | null;
   logs: ObservationLog[];
   onEditLog: (log: ObservationLog) => void;
-  onLogMutated?: () => void;
 }
 
 export default function LogsPage({
   activeCase,
   logs,
   onEditLog,
-  onLogMutated,
 }: LogsPageProps) {
   const navigate = useNavigate();
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -73,7 +71,6 @@ export default function LogsPage({
         const url = URL.createObjectURL(rec.blob);
         createdUrls.push(url);
         map[rec.blobId] = url;
-        if (rec.driveFileId) map[rec.driveFileId] = url;
       }
       setPhotoUrls(map);
     }
@@ -111,7 +108,6 @@ export default function LogsPage({
     const snapshot = await deleteObservationLog(logId);
     if (snapshot) {
       showToast('已刪除該筆紀錄', snapshot);
-      onLogMutated?.();
     }
   };
 
@@ -122,7 +118,6 @@ export default function LogsPage({
     setUndoSnapshot(null);
     setToastText('已復原該筆紀錄');
     undoTimerRef.current = window.setTimeout(() => setToastText(null), 1800);
-    onLogMutated?.();
   };
 
   const availableContexts = useMemo(
@@ -298,7 +293,7 @@ export default function LogsPage({
                             className="flex h-16 w-16 flex-col items-center justify-center rounded-lg border border-border bg-surface text-[10px] text-muted"
                           >
                             <ImageIcon className="h-4 w-4" />
-                            <span>雲端照片</span>
+                            <span>無法顯示</span>
                           </div>
                         )
                       )}
@@ -386,14 +381,6 @@ export default function LogsPage({
                         {log.strategyTagIds
                           .map((id) => getStrategyTagById(id)?.plainLabel ?? id)
                           .join('、') || '無'}
-                      </div>
-                      <div>
-                        <span className="font-medium text-ink">同步狀態：</span>
-                        {log.syncStatus === 'synced'
-                          ? '已同步雲端'
-                          : log.syncStatus === 'pending'
-                            ? '待同步'
-                            : '僅存於本機'}
                       </div>
                     </div>
                   )}
