@@ -1,0 +1,42 @@
+{
+  "id": "tainan",
+  "name": "臺南市轉介前介入檢核（3 個月／12 次標準）",
+  "shortName": "臺南市",
+  "version": "1.0",
+  "description": "符合臺南市鑑定安置轉介前介入規範：須持續至少 12 週（3 個月）、每週至少 1 次且累計 12 次以上、至少 2 種介入策略及 3 份未訂正作業標記照片。",
+  "rules": {
+    "minWeeks": 12,
+    "minSessionsPerWeek": 1,
+    "minTotalSessions": 12,
+    "minStrategies": 2,
+    "minSamplesPerErrorType": 3
+  },
+  "formFields": [
+    "國語文－識字與閱讀",
+    "國語文－寫字與書寫表達",
+    "數學－計算與應用推理",
+    "專注力與學習習慣",
+    "情緒行為與人際適應",
+    "溝通與社交互動"
+  ],
+  "fieldMappings": {
+    "acad_word_decode": "國語文－識字與閱讀",
+    "acad_word_forget": "國語文－識字與閱讀",
+    "acad_read_fluency": "國語文－識字與閱讀",
+    "acad_read_comp": "國語文－識字與閱讀",
+    "acad_write_struct": "國語文－寫字與書寫表達",
+    "acad_write_copy": "國語文－寫字與書寫表達",
+    "acad_write_expr": "國語文－寫字與書寫表達",
+    "acad_math_calc": "數學－計算與應用推理",
+    "acad_math_word": "數學－計算與應用推理",
+    "beh_attn_distract": "專注力與學習習慣",
+    "beh_attn_unfinished": "專注力與學習習慣",
+    "beh_rule_leave": "專注力與學習習慣",
+    "beh_imp_outburst": "情緒行為與人際適應",
+    "beh_imp_interrupt": "情緒行為與人際適應",
+    "beh_peer_conflict": "情緒行為與人際適應",
+    "soc_eye_response": "溝通與社交互動",
+    "soc_verbal_expr": "溝通與社交互動",
+    "soc_rigidity": "溝通與社交互動"
+  }
+}

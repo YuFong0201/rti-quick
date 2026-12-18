@@ -1,0 +1,42 @@
+{
+  "id": "changhua",
+  "name": "彰化縣轉介前介入檢核（初級預防對照）",
+  "shortName": "彰化縣",
+  "version": "1.0",
+  "description": "對應彰化縣轉介表欄位（識字、閱讀理解、寫字、書寫表達、數學運算、初級預防檢核），門檻為 12 週、12 次、2 種策略與 3 份佐證照片。",
+  "rules": {
+    "minWeeks": 12,
+    "minSessionsPerWeek": 1,
+    "minTotalSessions": 12,
+    "minStrategies": 2,
+    "minSamplesPerErrorType": 3
+  },
+  "formFields": [
+    "識字",
+    "閱讀理解",
+    "寫字",
+    "書寫表達",
+    "數學運算",
+    "初級預防檢核"
+  ],
+  "fieldMappings": {
+    "acad_word_decode": "識字",
+    "acad_word_forget": "識字",
+    "acad_read_fluency": "閱讀理解",
+    "acad_read_comp": "閱讀理解",
+    "acad_write_struct": "寫字",
+    "acad_write_copy": "寫字",
+    "acad_write_expr": "書寫表達",
+    "acad_math_calc": "數學運算",
+    "acad_math_word": "數學運算",
+    "beh_attn_distract": "初級預防檢核",
+    "beh_attn_unfinished": "初級預防檢核",
+    "beh_imp_outburst": "初級預防檢核",
+    "beh_imp_interrupt": "初級預防檢核",
+    "beh_rule_leave": "初級預防檢核",
+    "beh_peer_conflict": "初級預防檢核",
+    "soc_eye_response": "初級預防檢核",
+    "soc_verbal_expr": "初級預防檢核",
+    "soc_rigidity": "初級預防檢核"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "general",
+  "name": "通用國小轉介前介入檢核表",
+  "shortName": "通用標準",
+  "version": "1.0",
+  "description": "適用於各縣市初級與次級預防介入紀錄，建議累計至少 8 週、8 次介入、2 種策略與 2 份佐證照片。",
+  "rules": {
+    "minWeeks": 8,
+    "minSessionsPerWeek": 1,
+    "minTotalSessions": 8,
+    "minStrategies": 2,
+    "minSamplesPerErrorType": 2
+  },
+  "formFields": [
+    "識字與拼音",
+    "閱讀流暢與理解",
+    "寫字與書寫表達",
+    "數學運算與推理",
+    "專注力與課堂常規",
+    "情緒調節與同儕互動",
+    "社交溝通觀察"
+  ],
+  "fieldMappings": {
+    "acad_word_decode": "識字與拼音",
+    "acad_word_forget": "識字與拼音",
+    "acad_read_fluency": "閱讀流暢與理解",
+    "acad_read_comp": "閱讀流暢與理解",
+    "acad_write_struct": "寫字與書寫表達",
+    "acad_write_copy": "寫字與書寫表達",
+    "acad_write_expr": "寫字與書寫表達",
+    "acad_math_calc": "數學運算與推理",
+    "acad_math_word": "數學運算與推理",
+    "beh_attn_distract": "專注力與課堂常規",
+    "beh_attn_unfinished": "專注力與課堂常規",
+    "beh_rule_leave": "專注力與課堂常規",
+    "beh_imp_outburst": "情緒調節與同儕互動",
+    "beh_imp_interrupt": "情緒調節與同儕互動",
+    "beh_peer_conflict": "情緒調節與同儕互動",
+    "soc_eye_response": "社交溝通觀察",
+    "soc_verbal_expr": "社交溝通觀察",
+    "soc_rigidity": "社交溝通觀察"
+  }
+}
